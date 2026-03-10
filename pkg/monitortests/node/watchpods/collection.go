@@ -217,8 +217,15 @@ func startPodMonitoring(ctx context.Context, recorderWriter monitorapi.RecorderW
 				// the container exit because it will be a disconnected event that can confuse our container lifecycle ordering based
 				// on the event stream
 
-			case lastTerminated && oldContainerStatus.LastTerminationState.Terminated == nil:
-				// if we are transitioning to a terminated state
+				case lastTerminated && oldContainerStatus.LastTerminationState.Terminated == nil:
+				// if we are transitioning to a terminated state.
+				// If the old status already had State.Terminated set, we already emitted a
+				// ContainerExit event for this death when it first appeared in State.Terminated.
+				// The death has now moved to LastTerminationState.Terminated because the container
+				// restarted. Skip to avoid double-counting the same container exit.
+				if oldContainerStatus.State.Terminated != nil {
+					continue
+				}
 				if containerStatus.LastTerminationState.Terminated.ExitCode != 0 {
 					intervals = append(intervals,
 						monitorapi.NewInterval(monitorapi.SourcePodMonitor, monitorapi.Error).
