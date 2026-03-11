@@ -434,7 +434,8 @@ func testUpgradeOperatorStateTransitions(events monitorapi.Intervals, clientConf
 				(condition.Reason == "NodeCADaemonControllerError" ||
 					condition.Reason == "ProgressDeadlineExceeded" ||
 					condition.Reason == "ImageConfigControllerError" ||
-					condition.Reason == "Unavailable") {
+					condition.Reason == "Unavailable" ||
+					condition.Reason == "NodeCADaemonRemoved") {
 				return "https://issues.redhat.com/browse/OCPBUGS-66225"
 			}
 			// this won't handle the replicaCount==2 serial test where both pods are on nodes that get tainted.
@@ -763,7 +764,7 @@ func testUpgradeOperatorProgressingStateTransitions(events monitorapi.Intervals,
 				return "https://issues.redhat.com/browse/OCPBUGS-62623"
 			}
 		case "image-registry":
-			if reason == "NodeCADaemonUnavailable::Ready" || reason == "DeploymentNotCompleted" {
+			if reason == "NodeCADaemonUnavailable::Ready" || reason == "DeploymentNotCompleted" || reason == "NodeCADaemonRemoved" {
 				return "https://issues.redhat.com/browse/OCPBUGS-62626"
 			}
 		case "ingress":
