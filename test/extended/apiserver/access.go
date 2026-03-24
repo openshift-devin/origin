@@ -72,7 +72,7 @@ var _ = g.Describe("[Conformance][sig-api-machinery][Feature:APIServer] kube-api
 					// retry error when kube-apiserver was temporarily unavailable, this matches oc error coming from:
 					// https://github.com/kubernetes/kubernetes/blob/cbb5ea8210596ada1efce7e7a271ca4217ae598e/staging/src/k8s.io/kubectl/pkg/cmd/util/helpers.go#L237-L243
 					matched, _ := regexp.MatchString("The connection to the server .+ was refused - did you specify the right host or port", err.Error())
-					return !matched
+					return matched
 				},
 				func() error {
 					pod, err := exutil.NewPodExecutor(oc, "kube-apiserver-access", image.ShellImage())
